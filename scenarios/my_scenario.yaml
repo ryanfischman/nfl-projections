@@ -1,0 +1,9 @@
+name: my_scenario
+steal_share: true
+adjustments:
+- kind: team_volume
+  target: KC
+  field: rush_volume
+  mode: pct
+  value: 6.0
+  notes: ''

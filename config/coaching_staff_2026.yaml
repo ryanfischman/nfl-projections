@@ -1,0 +1,134 @@
+# Manual 2026 coaching staff map.
+# nflverse does not ship a coaching staff table; update this as hires change.
+# tendency_source_team: team whose recent PBP rates proxy this OC/HC style.
+# leave blank to use current team recent rates.
+
+teams:
+  ARI:
+    hc: Jonathan Gannon
+    oc: Drew Petzing
+    tendency_source_team: ARI
+  ATL:
+    hc: Raheem Morris
+    oc: Zac Robinson
+    tendency_source_team: ATL
+  BAL:
+    hc: John Harbaugh
+    oc: Todd Monken
+    tendency_source_team: BAL
+  BUF:
+    hc: Sean McDermott
+    oc: Joe Brady
+    tendency_source_team: BUF
+  CAR:
+    hc: Dave Canales
+    oc: Brad Idzik
+    tendency_source_team: CAR
+  CHI:
+    hc: Ben Johnson
+    oc: Declan Doyle
+    tendency_source_team: DET  # Ben Johnson / Lions-style offense proxy
+  CIN:
+    hc: Zac Taylor
+    oc: Dan Pitcher
+    tendency_source_team: CIN
+  CLE:
+    hc: Kevin Stefanski
+    oc: Tommy Rees
+    tendency_source_team: CLE
+  DAL:
+    hc: Brian Schottenheimer
+    oc: Brian Schottenheimer
+    tendency_source_team: DAL
+  DEN:
+    hc: Sean Payton
+    oc: Joe Lombardi
+    tendency_source_team: DEN
+  DET:
+    hc: Dan Campbell
+    oc: John Morton
+    tendency_source_team: DET
+  GB:
+    hc: Matt LaFleur
+    oc: Adam Stenavich
+    tendency_source_team: GB
+  HOU:
+    hc: DeMeco Ryans
+    oc: Nick Caley
+    tendency_source_team: HOU
+  IND:
+    hc: Shane Steichen
+    oc: Jim Bob Cooter
+    tendency_source_team: IND
+  JAX:
+    hc: Liam Coen
+    oc: Press Taylor
+    tendency_source_team: TB  # Coen / Bucs-style proxy
+  KC:
+    hc: Andy Reid
+    oc: Matt Nagy
+    tendency_source_team: KC
+  LAC:
+    hc: Jim Harbaugh
+    oc: Greg Roman
+    tendency_source_team: LAC
+  LAR:
+    hc: Sean McVay
+    oc: Mike LaFleur
+    tendency_source_team: LAR
+  LV:
+    hc: Pete Carroll
+    oc: Chip Kelly
+    tendency_source_team: LV
+  MIA:
+    hc: Mike McDaniel
+    oc: Mike McDaniel
+    tendency_source_team: MIA
+  MIN:
+    hc: Kevin O'Connell
+    oc: Wes Phillips
+    tendency_source_team: MIN
+  NE:
+    hc: Mike Vrabel
+    oc: Josh McDaniels
+    tendency_source_team: NE
+  "NO":
+    hc: Kellen Moore
+    oc: Kliff Kingsbury
+    tendency_source_team: DAL  # Moore / Cowboys-style proxy
+  NYG:
+    hc: Brian Daboll
+    oc: Mike Kafka
+    tendency_source_team: NYG
+  NYJ:
+    hc: Aaron Glenn
+    oc: Tanner Engstrand
+    tendency_source_team: DET  # Engstrand / Lions-style proxy
+  PHI:
+    hc: Nick Sirianni
+    oc: Kevin Patullo
+    tendency_source_team: PHI
+  PIT:
+    hc: Arthur Smith
+    oc: Arthur Smith
+    tendency_source_team: ATL  # Smith / Falcons-style proxy
+  SEA:
+    hc: Mike Macdonald
+    oc: Klint Kubiak
+    tendency_source_team: SEA
+  SF:
+    hc: Kyle Shanahan
+    oc: Klay Kubiak
+    tendency_source_team: SF
+  TB:
+    hc: Todd Bowles
+    oc: Josh Grizzard
+    tendency_source_team: TB
+  TEN:
+    hc: Brian Callahan
+    oc: Nick Holz
+    tendency_source_team: TEN
+  WAS:
+    hc: Dan Quinn
+    oc: Kliff Kingsbury
+    tendency_source_team: WAS

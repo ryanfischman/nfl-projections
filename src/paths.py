@@ -1,0 +1,130 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG_DIR = ROOT / "config"
+DATA_RAW = ROOT / "data" / "raw"
+DATA_PROCESSED = ROOT / "data" / "processed"
+SCENARIOS_DIR = ROOT / "scenarios"
+
+PROJECTIONS_PATH = DATA_PROCESSED / "projections_2026.parquet"
+TEAM_PROJECTIONS_PATH = DATA_PROCESSED / "team_projections_2026.parquet"
+META_PATH = DATA_PROCESSED / "build_meta.json"
+SCORING_PRESETS_PATH = CONFIG_DIR / "scoring_presets.yaml"
+COACHING_STAFF_PATH = CONFIG_DIR / "coaching_staff_2026.yaml"
+ROSTER_OVERRIDES_PATH = CONFIG_DIR / "roster_overrides.yaml"
+PLAYER_ALIASES_PATH = CONFIG_DIR / "player_aliases.yaml"
+
+# Projection target season and historical feature window.
+TARGET_SEASON = 2026
+HISTORY_SEASONS = list(range(2019, 2026))  # 2019-2025
+DEFAULT_GAMES = 17
+SKILL_POSITIONS = ("QB", "RB", "WR", "TE")
+
+TEAM_ALIASES = {
+    "ARI": "ARI",
+    "ARIZONA": "ARI",
+    "CARDINALS": "ARI",
+    "ATL": "ATL",
+    "ATLANTA": "ATL",
+    "FALCONS": "ATL",
+    "BAL": "BAL",
+    "BALTIMORE": "BAL",
+    "RAVENS": "BAL",
+    "BUF": "BUF",
+    "BUFFALO": "BUF",
+    "BILLS": "BUF",
+    "CAR": "CAR",
+    "CAROLINA": "CAR",
+    "PANTHERS": "CAR",
+    "CHI": "CHI",
+    "CHICAGO": "CHI",
+    "BEARS": "CHI",
+    "CIN": "CIN",
+    "CINCINNATI": "CIN",
+    "BENGALS": "CIN",
+    "CLE": "CLE",
+    "CLEVELAND": "CLE",
+    "BROWNS": "CLE",
+    "DAL": "DAL",
+    "DALLAS": "DAL",
+    "COWBOYS": "DAL",
+    "DEN": "DEN",
+    "DENVER": "DEN",
+    "BRONCOS": "DEN",
+    "DET": "DET",
+    "DETROIT": "DET",
+    "LIONS": "DET",
+    "GB": "GB",
+    "GREEN BAY": "GB",
+    "PACKERS": "GB",
+    "HOU": "HOU",
+    "HOUSTON": "HOU",
+    "TEXANS": "HOU",
+    "IND": "IND",
+    "INDIANAPOLIS": "IND",
+    "COLTS": "IND",
+    "JAX": "JAX",
+    "JAC": "JAX",
+    "JACKSONVILLE": "JAX",
+    "JAGUARS": "JAX",
+    "KC": "KC",
+    "KANSAS CITY": "KC",
+    "CHIEFS": "KC",
+    "LAC": "LAC",
+    "LA CHARGERS": "LAC",
+    "LOS ANGELES CHARGERS": "LAC",
+    "CHARGERS": "LAC",
+    "LAR": "LAR",
+    "LA": "LAR",  # ambiguous; prefer Rams, disambiguate in NL
+    "LA RAMS": "LAR",
+    "LOS ANGELES RAMS": "LAR",
+    "RAMS": "LAR",
+    "LV": "LV",
+    "LAS VEGAS": "LV",
+    "RAIDERS": "LV",
+    "MIA": "MIA",
+    "MIAMI": "MIA",
+    "DOLPHINS": "MIA",
+    "MIN": "MIN",
+    "MINNESOTA": "MIN",
+    "VIKINGS": "MIN",
+    "NE": "NE",
+    "NEW ENGLAND": "NE",
+    "PATRIOTS": "NE",
+    "NO": "NO",
+    "NEW ORLEANS": "NO",
+    "SAINTS": "NO",
+    "NYG": "NYG",
+    "NY GIANTS": "NYG",
+    "NEW YORK GIANTS": "NYG",
+    "GIANTS": "NYG",
+    "NYJ": "NYJ",
+    "NY JETS": "NYJ",
+    "NEW YORK JETS": "NYJ",
+    "JETS": "NYJ",
+    "PHI": "PHI",
+    "PHILADELPHIA": "PHI",
+    "EAGLES": "PHI",
+    "PIT": "PIT",
+    "PITTSBURGH": "PIT",
+    "STEELERS": "PIT",
+    "SEA": "SEA",
+    "SEATTLE": "SEA",
+    "SEAHAWKS": "SEA",
+    "SF": "SF",
+    "SAN FRANCISCO": "SF",
+    "49ERS": "SF",
+    "NINERS": "SF",
+    "TB": "TB",
+    "TAMPA": "TB",
+    "TAMPA BAY": "TB",
+    "BUCS": "TB",
+    "BUCCANEERS": "TB",
+    "TEN": "TEN",
+    "TENNESSEE": "TEN",
+    "TITANS": "TEN",
+    "WAS": "WAS",
+    "WSH": "WAS",
+    "WASHINGTON": "WAS",
+    "COMMANDERS": "WAS",
+}

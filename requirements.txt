@@ -1,0 +1,8 @@
+nflreadpy>=0.1.5
+pandas>=2.2.0,<3
+polars>=1.0.0
+numpy>=1.26.0
+pyyaml>=6.0
+streamlit>=1.40.0
+pyarrow>=17.0.0,<25
+pytest>=8.0.0
