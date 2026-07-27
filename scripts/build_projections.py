@@ -16,13 +16,19 @@ if str(ROOT) not in sys.path:
 from src.features import build_features
 from src.ingest import ingest_all
 from src.models import build_projections
-from src.paths import DATA_PROCESSED, META_PATH, PROJECTIONS_PATH, TEAM_PROJECTIONS_PATH
+from src.paths import DATA_PROCESSED, META_PATH, PROJECTIONS_PATH, SCENARIOS_DIR, TEAM_PROJECTIONS_PATH
+from src.scenarios import load_scenario, apply_scenario
 from src.scoring import rank_players
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build 2026 NFL fantasy projections")
     parser.add_argument("--force", action="store_true", help="Refetch nflverse data even if cached")
+    parser.add_argument(
+        "--scenario",
+        default="news_july_2026",
+        help="Optional scenario YAML name in scenarios/ (default: news_july_2026; use '' to skip)",
+    )
     args = parser.parse_args()
 
     print("Ingesting nflverse data...")
@@ -39,6 +45,18 @@ def main() -> int:
     result = build_projections(features["player_features"], features["team_features"])
     players = result["players"]
     teams = result["teams"]
+
+    scenario_name = (args.scenario or "").strip()
+    applied_scenario = None
+    if scenario_name:
+        scenario_path = SCENARIOS_DIR / f"{scenario_name}.yaml"
+        if not scenario_path.exists():
+            print(f"Scenario not found: {scenario_path}", file=sys.stderr)
+            return 1
+        print(f"Applying scenario: {scenario_path.name}...")
+        scenario = load_scenario(scenario_path)
+        players = apply_scenario(players, scenario)
+        applied_scenario = scenario.name
 
     DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
     players.to_parquet(PROJECTIONS_PATH, index=False)
@@ -57,6 +75,7 @@ def main() -> int:
         "built_at": datetime.now(timezone.utc).isoformat(),
         "player_count": int(len(players)),
         "team_count": int(len(teams)),
+        "scenario": applied_scenario,
         "warnings": result["warnings"],
         "issues": result["issues"],
         "projections_path": str(PROJECTIONS_PATH),
