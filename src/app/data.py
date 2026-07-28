@@ -13,25 +13,41 @@ from src.scoring import get_preset, list_presets, load_scoring_config, merge_cus
 from src.scenarios import Scenario, apply_scenario
 
 
+def _artifact_version(path: Path) -> int | None:
+    return path.stat().st_mtime_ns if path.exists() else None
+
+
 @st.cache_data(show_spinner=False)
-def load_projections() -> pd.DataFrame:
+def _load_projections(version: int | None) -> pd.DataFrame:
     if not PROJECTIONS_PATH.exists():
         return pd.DataFrame()
     return pd.read_parquet(PROJECTIONS_PATH)
 
 
 @st.cache_data(show_spinner=False)
-def load_team_projections() -> pd.DataFrame:
+def _load_team_projections(version: int | None) -> pd.DataFrame:
     if not TEAM_PROJECTIONS_PATH.exists():
         return pd.DataFrame()
     return pd.read_parquet(TEAM_PROJECTIONS_PATH)
 
 
 @st.cache_data(show_spinner=False)
-def load_meta() -> dict:
+def _load_meta(version: int | None) -> dict:
     if not META_PATH.exists():
         return {}
     return json.loads(META_PATH.read_text())
+
+
+def load_projections() -> pd.DataFrame:
+    return _load_projections(_artifact_version(PROJECTIONS_PATH))
+
+
+def load_team_projections() -> pd.DataFrame:
+    return _load_team_projections(_artifact_version(TEAM_PROJECTIONS_PATH))
+
+
+def load_meta() -> dict:
+    return _load_meta(_artifact_version(META_PATH))
 
 
 def ensure_session_defaults() -> None:

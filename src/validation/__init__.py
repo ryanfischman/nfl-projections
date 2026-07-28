@@ -51,7 +51,8 @@ def validate_projections(proj: pd.DataFrame) -> list[dict[str, Any]]:
                 }
             )
 
-    if "team" in proj.columns and "targets_share" in proj.columns:
+    has_team_pos = {"team", "position"}.issubset(proj.columns)
+    if has_team_pos and "targets_share" in proj.columns:
         for team, g in proj.groupby("team"):
             skill = g[g["position"] != "QB"]
             if skill.empty:
@@ -73,7 +74,7 @@ def validate_projections(proj: pd.DataFrame) -> list[dict[str, Any]]:
                     }
                 )
 
-    if "team_pass_att" in proj.columns:
+    if has_team_pos and "team_pass_att" in proj.columns:
         for team, g in proj.groupby("team"):
             pass_att = float(g["team_pass_att"].iloc[0])
             if pass_att > 750 or pass_att < 350:
@@ -83,7 +84,7 @@ def validate_projections(proj: pd.DataFrame) -> list[dict[str, Any]]:
                         "message": f"{team} pass attempts {pass_att:.0f} outside typical bounds",
                     }
                 )
-    elif "pass_attempts" in proj.columns and "team" in proj.columns:
+    elif has_team_pos and "pass_attempts" in proj.columns:
         for team, g in proj.groupby("team"):
             pass_att = float(g.loc[g["position"] == "QB", "pass_attempts"].sum())
             if pass_att > 750 or pass_att < 350:
@@ -110,9 +111,13 @@ def simple_backtest_metrics(projected: pd.DataFrame, actual: pd.DataFrame) -> di
     """Compare projected vs actual season totals for overlapping players."""
     key = (
         "gsis_id"
-        if "gsis_id" in projected.columns and projected["gsis_id"].notna().any()
+        if "gsis_id" in projected.columns
+        and "gsis_id" in actual.columns
+        and projected["gsis_id"].notna().any()
         else "player_name"
     )
+    if key not in actual.columns:
+        raise ValueError(f"actual frame missing join key '{key}'")
     cols = [
         c
         for c in [
@@ -126,7 +131,9 @@ def simple_backtest_metrics(projected: pd.DataFrame, actual: pd.DataFrame) -> di
         ]
         if c in projected.columns and c in actual.columns
     ]
-    merged = projected[[key] + cols].merge(actual[[key] + cols], on=key, suffixes=("_proj", "_act"))
+    left = projected[[key, *cols]].drop_duplicates(subset=[key], keep="first")
+    right = actual[[key, *cols]].drop_duplicates(subset=[key], keep="first")
+    merged = left.merge(right, on=key, suffixes=("_proj", "_act"), validate="one_to_one")
     metrics = {"n_players": float(len(merged))}
     for c in cols:
         err = merged[f"{c}_proj"] - merged[f"{c}_act"]

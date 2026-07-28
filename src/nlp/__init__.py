@@ -60,7 +60,7 @@ def resolve_player(token: str, players: pd.DataFrame, aliases: dict[str, str] | 
     if len(exact) > 1:
         return None, [f"{r.player_name} ({r.team} {r.position})" for r in exact.itertuples()]
 
-    contains = players[players["player_name"].str.lower().str.contains(name.lower(), na=False)]
+    contains = players[players["player_name"].str.lower().str.contains(name.lower(), na=False, regex=False)]
     if len(contains) == 1:
         return contains.iloc[0]["player_name"], []
     if len(contains) > 1:
@@ -232,12 +232,12 @@ def parse_command(text: str, players: pd.DataFrame, aliases: dict[str, str] | No
                     kind="player_share",
                     target=player,
                     field="target_share",
-                    mode="pct",
-                    value=value,
+                    mode="add",
+                    value=value / 100.0,
                     notes=part,
                 )
             )
-            messages.append(f"{player} target share {value:+.1f}%")
+            messages.append(f"{player} target share {value:+.1f} pp")
             continue
 
         # Generic team pace / pass rate patterns

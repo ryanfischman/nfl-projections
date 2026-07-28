@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 import json
+import re
 
 import numpy as np
 import pandas as pd
@@ -117,6 +118,14 @@ def _recompute_counting_from_rates(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def _player_mask(df: pd.DataFrame, target: str) -> pd.Series:
+    """Exact name match, then literal substring fallback (never regex)."""
+    mask = df["player_name"].str.lower() == target.lower()
+    if not mask.any():
+        mask = df["player_name"].str.lower().str.contains(target.lower(), na=False, regex=False)
+    return mask
+
+
 def apply_team_volume(df: pd.DataFrame, adj: Adjustment) -> pd.DataFrame:
     out = df.copy()
     mask = out["team"].str.upper() == adj.target.upper()
@@ -152,6 +161,8 @@ def apply_team_volume(df: pd.DataFrame, adj: Adjustment) -> pd.DataFrame:
         elif adj.mode == "add":
             current = float(out.loc[mask & out["position"].eq("QB"), "pass_attempts_pg"].sum())
             scale = (current + adj.value) / max(current, 1e-6)
+        else:
+            raise ValueError(f"Unknown mode: {adj.mode}")
         for col in ["pass_attempts_pg", "pass_yards_pg", "pass_tds_pg", "interceptions_pg", "targets_pg", "receptions_pg", "rec_yards_pg", "rec_tds_pg"]:
             if col in out.columns:
                 out.loc[mask, col] = out.loc[mask, col] * scale
@@ -200,10 +211,7 @@ def apply_team_volume(df: pd.DataFrame, adj: Adjustment) -> pd.DataFrame:
 
 def apply_player_share(df: pd.DataFrame, adj: Adjustment, steal_share: bool = True) -> pd.DataFrame:
     out = df.copy()
-    mask = out["player_name"].str.lower() == adj.target.lower()
-    if not mask.any():
-        # fuzzy contains
-        mask = out["player_name"].str.lower().str.contains(adj.target.lower(), na=False)
+    mask = _player_mask(out, adj.target)
     if mask.sum() != 1:
         raise ValueError(f"Player match ambiguous/not found for share edit: {adj.target}")
 
@@ -278,9 +286,7 @@ def apply_player_share(df: pd.DataFrame, adj: Adjustment, steal_share: bool = Tr
 
 def apply_player_games(df: pd.DataFrame, adj: Adjustment) -> pd.DataFrame:
     out = df.copy()
-    mask = out["player_name"].str.lower() == adj.target.lower()
-    if not mask.any():
-        mask = out["player_name"].str.lower().str.contains(adj.target.lower(), na=False)
+    mask = _player_mask(out, adj.target)
     if mask.sum() != 1:
         raise ValueError(f"Player match ambiguous/not found for games edit: {adj.target}")
     idx = out.index[mask][0]
@@ -328,9 +334,7 @@ def apply_player_games(df: pd.DataFrame, adj: Adjustment) -> pd.DataFrame:
 
 def apply_efficiency(df: pd.DataFrame, adj: Adjustment) -> pd.DataFrame:
     out = df.copy()
-    mask = out["player_name"].str.lower() == adj.target.lower()
-    if not mask.any():
-        mask = out["player_name"].str.lower().str.contains(adj.target.lower(), na=False)
+    mask = _player_mask(out, adj.target)
     if mask.sum() != 1:
         raise ValueError(f"Player match ambiguous/not found for efficiency edit: {adj.target}")
     idx = out.index[mask][0]
@@ -374,9 +378,10 @@ def apply_scenario(df: pd.DataFrame, scenario: Scenario) -> pd.DataFrame:
 
 
 def compare_scenarios(baseline: pd.DataFrame, adjusted: pd.DataFrame, key: str = "player_name") -> pd.DataFrame:
-    b = baseline[[key, "position", "team", "fpts", "vbd", "overall_rank", "pos_rank"]].copy()
-    a = adjusted[[key, "fpts", "vbd", "overall_rank", "pos_rank"]].copy()
-    merged = b.merge(a, on=key, suffixes=("_base", "_adj"))
+    keys = [k for k in (key, "team", "position") if k in baseline.columns and k in adjusted.columns]
+    b = baseline[keys + ["fpts", "vbd", "overall_rank", "pos_rank"]].copy()
+    a = adjusted[keys + ["fpts", "vbd", "overall_rank", "pos_rank"]].copy()
+    merged = b.merge(a, on=keys, suffixes=("_base", "_adj"))
     merged["fpts_delta"] = merged["fpts_adj"] - merged["fpts_base"]
     merged["vbd_delta"] = merged["vbd_adj"] - merged["vbd_base"]
     merged["rank_delta"] = merged["overall_rank_base"] - merged["overall_rank_adj"]  # positive = moved up
@@ -385,7 +390,13 @@ def compare_scenarios(baseline: pd.DataFrame, adjusted: pd.DataFrame, key: str =
 
 def save_scenario(scenario: Scenario, path: Path | None = None) -> Path:
     SCENARIOS_DIR.mkdir(parents=True, exist_ok=True)
-    path = path or (SCENARIOS_DIR / f"{scenario.name.replace(' ', '_').lower()}.yaml")
+    if path is None:
+        slug = re.sub(r"[^a-z0-9_-]+", "_", scenario.name.strip().lower()).strip("_") or "scenario"
+        path = SCENARIOS_DIR / f"{slug}.yaml"
+    path = Path(path).resolve()
+    scenarios_root = SCENARIOS_DIR.resolve()
+    if path != scenarios_root and scenarios_root not in path.parents:
+        raise ValueError(f"Scenario path escapes scenarios dir: {path}")
     with open(path, "w") as f:
         yaml.safe_dump(scenario.to_dict(), f, sort_keys=False)
     return path

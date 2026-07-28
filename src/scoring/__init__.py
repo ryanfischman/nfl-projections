@@ -63,24 +63,31 @@ def list_presets(config: dict[str, Any] | None = None) -> dict[str, str]:
 
 def score_players(df: pd.DataFrame, scoring: dict[str, float]) -> pd.DataFrame:
     out = df.copy()
-    rec_points = out.get("receptions", 0) * scoring.get("rec", 0.0)
+
+    def _col(name: str, default: float = 0.0) -> pd.Series:
+        if name in out.columns:
+            return out[name].fillna(default).astype(float)
+        return pd.Series(default, index=out.index, dtype=float)
+
+    receptions = _col("receptions")
+    rec_points = receptions * scoring.get("rec", 0.0)
     if scoring.get("te_rec") is not None:
         te_mask = out["position"].eq("TE")
         rec_points = rec_points.copy()
-        rec_points.loc[te_mask] = out.loc[te_mask, "receptions"] * scoring["te_rec"]
+        rec_points.loc[te_mask] = receptions.loc[te_mask] * scoring["te_rec"]
 
     out["fpts"] = (
-        out.get("pass_yards", 0) * scoring.get("pass_yd", 0.0)
-        + out.get("pass_tds", 0) * scoring.get("pass_td", 0.0)
-        + out.get("interceptions", 0) * scoring.get("pass_int", 0.0)
-        + out.get("rush_yards", 0) * scoring.get("rush_yd", 0.0)
-        + out.get("rush_tds", 0) * scoring.get("rush_td", 0.0)
+        _col("pass_yards") * scoring.get("pass_yd", 0.0)
+        + _col("pass_tds") * scoring.get("pass_td", 0.0)
+        + _col("interceptions") * scoring.get("pass_int", 0.0)
+        + _col("rush_yards") * scoring.get("rush_yd", 0.0)
+        + _col("rush_tds") * scoring.get("rush_td", 0.0)
         + rec_points
-        + out.get("rec_yards", 0) * scoring.get("rec_yd", 0.0)
-        + out.get("rec_tds", 0) * scoring.get("rec_td", 0.0)
-        + out.get("fumbles_lost", 0) * scoring.get("fumble_lost", 0.0)
+        + _col("rec_yards") * scoring.get("rec_yd", 0.0)
+        + _col("rec_tds") * scoring.get("rec_td", 0.0)
+        + _col("fumbles_lost") * scoring.get("fumble_lost", 0.0)
     )
-    games = out.get("games", 17).replace(0, 17)
+    games = _col("games", 17.0).replace(0, 17).fillna(17.0)
     out["fpts_pg"] = out["fpts"] / games
     return out
 
@@ -96,9 +103,9 @@ def replacement_ranks(league: dict[str, Any] | None = None) -> dict[str, int]:
     # Rough flex distribution historically: ~45% RB, ~45% WR, ~10% TE.
     return {
         "QB": teams * (int(starters.get("QB", 1)) + (1 if superflex else 0)) + 1,
-        "RB": teams * int(starters.get("RB", 2)) + int(round(teams * flex * 0.45)) + 1,
-        "WR": teams * int(starters.get("WR", 3)) + int(round(teams * flex * 0.45)) + 1,
-        "TE": teams * int(starters.get("TE", 1)) + int(round(teams * flex * 0.10)) + 1,
+        "RB": teams * int(starters.get("RB", 2)) + round(teams * flex * 0.45) + 1,
+        "WR": teams * int(starters.get("WR", 3)) + round(teams * flex * 0.45) + 1,
+        "TE": teams * int(starters.get("TE", 1)) + round(teams * flex * 0.10) + 1,
     }
 
 
@@ -131,7 +138,7 @@ def add_vbd(df: pd.DataFrame, league: dict[str, Any] | None = None) -> pd.DataFr
         else:
             idx = min(max(rank - 1, 0), len(subset) - 1)
             replacement_pts[pos] = float(subset.iloc[idx])
-    out["replacement_fpts"] = out["position"].map(replacement_pts).astype(float)
+    out["replacement_fpts"] = out["position"].map(replacement_pts).astype(float).fillna(0.0)
     out["vbd"] = out["fpts"] - out["replacement_fpts"]
     out["pos_rank"] = out.groupby("position")["fpts"].rank(ascending=False, method="min").astype(int)
     # Draft order follows VBD (positional scarcity), not raw fantasy points.
@@ -277,10 +284,8 @@ def assign_smart_tiers(
     )
     out.loc[overall_tiers.index, "tier"] = overall_tiers
 
-    out["pos_tier_label"] = out.apply(
-        lambda r: f"{r['position']} Tier {int(r['pos_tier'])}", axis=1
-    )
-    out["tier_label"] = out["tier"].map(lambda t: f"Overall Tier {int(t)}")
+    out["pos_tier_label"] = out["position"].astype(str) + " Tier " + out["pos_tier"].astype(int).astype(str)
+    out["tier_label"] = "Overall Tier " + out["tier"].astype(int).astype(str)
     return out
 
 

@@ -299,8 +299,8 @@ def test_nl_target_bump():
     result = parse_command("Give Drake London a 3% target share bump", df)
     assert result.ok
     assert result.adjustments[0].target == "Drake London"
-    assert result.adjustments[0].mode == "pct"
-    assert result.adjustments[0].value == 3.0
+    assert result.adjustments[0].mode == "add"
+    assert result.adjustments[0].value == pytest.approx(0.03)
 
 
 def test_validation_catches_negative_and_share_warn():

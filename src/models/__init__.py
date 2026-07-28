@@ -62,20 +62,29 @@ def allocate_opportunity(player_features: pd.DataFrame, team_features: pd.DataFr
     )
 
     # Seed unknowns carefully so practice-squad depth does not dilute stars.
+    # Distinguish depth-1 (clear), listed backup (committee), and unknown depth (middle seed).
     no_hist = players["hist_games"].fillna(0).eq(0)
     rookies = players["is_rookie"].fillna(False)
-    depth_rank = players["depth_rank"].fillna(99) if "depth_rank" in players.columns else pd.Series(99, index=players.index)
-    clear_rookie = rookies & no_hist & depth_rank.eq(1)
-    committee_rookie = rookies & no_hist & depth_rank.gt(1)
+    if "depth_rank" in players.columns:
+        depth_known = players["depth_rank"].notna()
+        depth_rank = players["depth_rank"]
+    else:
+        depth_known = pd.Series(False, index=players.index)
+        depth_rank = pd.Series(np.nan, index=players.index)
+    clear_rookie = rookies & no_hist & depth_known & depth_rank.eq(1)
+    committee_rookie = rookies & no_hist & depth_known & depth_rank.gt(1)
     for pos, defaults in ROOKIE_DEFAULTS.items():
         m_clear = clear_rookie & players["position"].eq(pos)
-        m_rook = rookies & no_hist & players["position"].eq(pos) & ~committee_rookie & ~m_clear
+        m_committee = committee_rookie & players["position"].eq(pos)
+        m_rook = rookies & no_hist & players["position"].eq(pos) & ~m_clear & ~m_committee
         m_other = no_hist & ~rookies & players["position"].eq(pos)
         if pos == "QB":
             players.loc[m_clear, "pass_att_prior"] = defaults["pass_att_pg"] * DEFAULT_GAMES * 0.62
             players.loc[m_clear, "rush_att_prior"] = defaults["rush_att_pg"] * DEFAULT_GAMES * 0.45
             players.loc[m_rook, "pass_att_prior"] = defaults["pass_att_pg"] * DEFAULT_GAMES * 0.55
             players.loc[m_rook, "rush_att_prior"] = defaults["rush_att_pg"] * DEFAULT_GAMES * 0.40
+            players.loc[m_committee, "pass_att_prior"] = defaults["pass_att_pg"] * DEFAULT_GAMES * 0.20
+            players.loc[m_committee, "rush_att_prior"] = defaults["rush_att_pg"] * DEFAULT_GAMES * 0.15
             players.loc[m_other, "pass_att_prior"] = defaults["pass_att_pg"] * DEFAULT_GAMES * 0.05
             players.loc[m_other, "rush_att_prior"] = defaults["rush_att_pg"] * DEFAULT_GAMES * 0.05
         else:
@@ -85,12 +94,8 @@ def allocate_opportunity(player_features: pd.DataFrame, team_features: pd.DataFr
             players.loc[m_clear, "targets_prior"] = defaults["targets_pg"] * DEFAULT_GAMES * tgt_seed
             players.loc[m_rook, "rush_att_prior"] = defaults["rush_att_pg"] * DEFAULT_GAMES * (0.40 if pos == "RB" else 0.15)
             players.loc[m_rook, "targets_prior"] = defaults["targets_pg"] * DEFAULT_GAMES * (0.50 if pos != "RB" else 0.30)
-            players.loc[committee_rookie & players["position"].eq(pos), "rush_att_prior"] = (
-                defaults["rush_att_pg"] * DEFAULT_GAMES * (0.28 if pos == "RB" else 0.10)
-            )
-            players.loc[committee_rookie & players["position"].eq(pos), "targets_prior"] = (
-                defaults["targets_pg"] * DEFAULT_GAMES * (0.35 if pos != "RB" else 0.22)
-            )
+            players.loc[m_committee, "rush_att_prior"] = defaults["rush_att_pg"] * DEFAULT_GAMES * (0.28 if pos == "RB" else 0.10)
+            players.loc[m_committee, "targets_prior"] = defaults["targets_pg"] * DEFAULT_GAMES * (0.35 if pos != "RB" else 0.22)
             players.loc[m_other, "rush_att_prior"] = defaults["rush_att_pg"] * DEFAULT_GAMES * 0.03
             players.loc[m_other, "targets_prior"] = defaults["targets_pg"] * DEFAULT_GAMES * 0.03
 
@@ -242,15 +247,17 @@ def project_qb_rush_attempts(rush_att_pg: float, games: float) -> float:
     rpg = max(float(rush_att_pg or 0.0), 0.0)
     g = max(float(games or DEFAULT_GAMES), 1.0)
     raw = rpg * g
+    # Scale season floors/ceilings with projected games so partial seasons don't inflate.
+    scale = g / float(DEFAULT_GAMES)
     if rpg >= 7.0:  # elite designed runner
-        return float(np.clip(raw, 120, 180))
+        return float(np.clip(raw, 120 * scale, 180 * scale))
     if rpg >= 5.5:  # strong dual-threat
-        return float(np.clip(raw, 100, 165))
+        return float(np.clip(raw, 100 * scale, 165 * scale))
     if rpg >= 4.5:  # quality scrambler / goal-line threat
-        return float(np.clip(raw, 80, 145))
+        return float(np.clip(raw, 80 * scale, 145 * scale))
     if rpg >= 3.0:  # occasional runner
-        return float(np.clip(raw, 40, 95))
-    return float(np.clip(raw, 15, 60))  # pocket passer
+        return float(np.clip(raw, 40 * scale, 95 * scale))
+    return float(np.clip(raw, 15 * scale, 60 * scale))  # pocket passer
 
 
 def project_efficiency_stats(players: pd.DataFrame) -> pd.DataFrame:
@@ -366,6 +373,14 @@ def reconcile_team_volumes(players: pd.DataFrame, team_features: pd.DataFrame) -
         if top_share > 0.38:
             warnings.append(f"{team}: top target share {top_share:.1%} exceeds soft cap")
 
+    # Non-negative guard before per-game recompute so *_pg stays consistent.
+    for col in ["rush_yards", "pass_yards", "rec_yards", "rush_attempts", "pass_attempts", "targets"]:
+        if col in out.columns:
+            negs = int((out[col] < 0).sum())
+            if negs:
+                warnings.append(f"Clamped {negs} negative {col} values to 0")
+                out[col] = out[col].clip(lower=0)
+
     g = out["games"].clip(lower=1)
     for col in [
         "pass_attempts",
@@ -383,14 +398,6 @@ def reconcile_team_volumes(players: pd.DataFrame, team_features: pd.DataFrame) -
     ]:
         if col in out.columns:
             out[f"{col}_pg"] = out[col] / g
-
-    # Final non-negative guard.
-    for col in ["rush_yards", "pass_yards", "rec_yards", "rush_attempts", "pass_attempts", "targets"]:
-        if col in out.columns:
-            negs = (out[col] < 0).sum()
-            if negs:
-                warnings.append(f"Clamped {negs} negative {col} values to 0")
-                out[col] = out[col].clip(lower=0)
 
     return out, warnings
 

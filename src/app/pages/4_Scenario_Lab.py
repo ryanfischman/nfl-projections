@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -193,6 +194,12 @@ else:
     name = st.text_input("Save scenario as", value="my_scenario", key="save_name")
     if st.button("Save scenario YAML", key="save_scenario"):
         scenario.name = name
+        target = SCENARIOS_DIR / f"{re.sub(r'[^a-z0-9_-]+', '_', name.strip().lower()).strip('_') or 'scenario'}.yaml"
+        if target.exists() and not st.session_state.get("confirm_overwrite"):
+            st.warning(f"{target.name} exists. Press save again to overwrite.")
+            st.session_state["confirm_overwrite"] = True
+            st.stop()
+        st.session_state.pop("confirm_overwrite", None)
         path = save_scenario(scenario)
         st.success(f"Saved {path}")
 
