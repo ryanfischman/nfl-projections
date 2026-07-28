@@ -1,0 +1,63 @@
+standard:
+  label: Standard
+  pass_yd: 0.04
+  pass_td: 4.0
+  pass_int: -2.0
+  rush_yd: 0.1
+  rush_td: 6.0
+  rec: 0.0
+  rec_yd: 0.1
+  rec_td: 6.0
+  fumble_lost: -2.0
+  two_pt: 2.0
+
+half_ppr:
+  label: Half-PPR
+  pass_yd: 0.04
+  pass_td: 4.0
+  pass_int: -2.0
+  rush_yd: 0.1
+  rush_td: 6.0
+  rec: 0.5
+  rec_yd: 0.1
+  rec_td: 6.0
+  fumble_lost: -2.0
+  two_pt: 2.0
+
+full_ppr:
+  label: Full PPR
+  pass_yd: 0.04
+  pass_td: 4.0
+  pass_int: -2.0
+  rush_yd: 0.1
+  rush_td: 6.0
+  rec: 1.0
+  rec_yd: 0.1
+  rec_td: 6.0
+  fumble_lost: -2.0
+  two_pt: 2.0
+
+te_premium:
+  label: TE Premium (1.5 PPR for TE)
+  pass_yd: 0.04
+  pass_td: 4.0
+  pass_int: -2.0
+  rush_yd: 0.1
+  rush_td: 6.0
+  rec: 1.0
+  rec_yd: 0.1
+  rec_td: 6.0
+  fumble_lost: -2.0
+  two_pt: 2.0
+  te_rec: 1.5
+
+league_defaults:
+  teams: 12
+  starters:
+    QB: 1
+    RB: 2
+    WR: 3
+    TE: 1
+    FLEX: 1
+  flex_positions: [RB, WR, TE]
+  superflex: false

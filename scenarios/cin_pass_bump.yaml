@@ -1,0 +1,15 @@
+name: cin_pass_bump
+steal_share: true
+adjustments:
+  - kind: team_volume
+    target: CIN
+    field: pass_volume
+    mode: pct
+    value: 5.0
+    notes: "Bull case: Bengals +5% passing volume"
+  - kind: player_share
+    target: "Ja'Marr Chase"
+    field: target_share
+    mode: pct
+    value: 3.0
+    notes: "Chase steals a bit more share"

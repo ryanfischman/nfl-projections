@@ -1,0 +1,83 @@
+# Manual 2026 roster / depth-chart overrides applied after nflverse roster load.
+# Use when FA signings, trades, or depth roles are wrong in the raw roster feed.
+#
+# players: move/add a player to a team+position
+# depth_chart: force starter/backup order (1 = starter). Especially useful for QBs
+#   when small-sample backups outrank established starters in raw rates.
+# exclude_players: drop names from the projection set entirely
+
+# AJ Brown traded PHI → NE (June 2026).
+players:
+  - player_name: "A.J. Brown"
+    team: NE
+    position: WR
+
+# Force established QBs over small-sample / backup rate inflation.
+# Also tip clear depth-chart leads so aging backups don't steal volume.
+depth_chart:
+  SF:
+    QB:
+      - "Brock Purdy"
+      - "Mac Jones"
+  IND:
+    QB:
+      - "Daniel Jones"
+      - "Anthony Richardson"
+      - "Easton Stick"
+    TE:
+      - "Tyler Warren"
+      - "Mo Alie-Cox"
+  ATL:
+    QB:
+      - "Michael Penix Jr."
+      - "Tua Tagovailoa"
+    RB:
+      - "Bijan Robinson"
+      - "Brian Robinson"
+  MIN:
+    QB:
+      - "J.J. McCarthy"
+      - "Kyler Murray"
+      - "Carson Wentz"
+  SEA:
+    WR:
+      - "Jaxon Smith-Njigba"
+      - "Cooper Kupp"
+    # Walker traded to KC; Charbonnet ACL (Feb) → Price leads early
+    RB:
+      - "Jadarian Price"
+      - "Emanuel Wilson"
+      - "Zach Charbonnet"
+  LAR:
+    WR:
+      - "Puka Nacua"
+      - "Davante Adams"
+  KC:
+    TE:
+      - "Travis Kelce"
+  LAC:
+    RB:
+      - "Omarion Hampton"
+      - "Najee Harris"
+  CHI:
+    TE:
+      - "Colston Loveland"
+      - "Cole Kmet"
+  LV:
+    RB:
+      - "Ashton Jeanty"
+      - "Raheem Mostert"
+  NE:
+    WR:
+      - "A.J. Brown"
+      - "Romeo Doubs"
+  PHI:
+    WR:
+      - "DeVonta Smith"
+      - "Makai Lemon"
+  CAR:
+    RB:
+      - "Chuba Hubbard"
+      - "Jonathon Brooks"
+  # Kelce still listed first on depth, but aging curves cut his opportunity hard.
+exclude_players: []

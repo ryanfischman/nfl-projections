@@ -1,0 +1,150 @@
+# Late-July 2026 camp / injury / roster notes applied on top of baseline projections.
+# Sources: FantasyPros injury roundup (Jul 2026), DraftSharks (Kittle PUP),
+# ESPN/NBC (Nabers), AJ Brown → NE trade fallout.
+name: news_july_2026
+steal_share: true
+adjustments:
+  # --- Roster / role ---
+  - kind: player_share
+    target: A.J. Brown
+    field: target_share
+    mode: set
+    value: 0.235
+    notes: "NE WR1 after June trade; ~23-25% target share expectation"
+
+  - kind: player_share
+    target: DeVonta Smith
+    field: target_share
+    mode: pct
+    value: 12.0
+    notes: "Clear PHI WR1 with Brown traded to NE"
+
+  - kind: player_share
+    target: Romeo Doubs
+    field: target_share
+    mode: pct
+    value: -12.0
+    notes: "Brown absorbs NE alpha targets; Doubs every-down but not WR1"
+
+  - kind: player_share
+    target: Chris Godwin Jr.
+    field: target_share
+    mode: pct
+    value: 12.0
+    notes: "Evans gone; reports of Godwin as TB true WR1"
+
+  - kind: player_share
+    target: Christian Watson
+    field: target_share
+    mode: pct
+    value: 10.0
+    notes: "GB WR room thinned; healthy for first time in a while"
+
+  - kind: player_share
+    target: Bucky Irving
+    field: target_share
+    mode: pct
+    value: 10.0
+    notes: "Shoulder labrum fixed; receiving work should rebound vs late-2025"
+
+  # --- Injury games / volume ---
+  - kind: player_games
+    target: Malik Nabers
+    field: games
+    mode: set
+    value: 13.0
+    notes: "ACL+meniscus + cleanup; miss early / ramp 4-6 weeks even if active W1"
+
+  - kind: player_share
+    target: Malik Nabers
+    field: target_share
+    mode: pct
+    value: -8.0
+    notes: "Early-season target ramp after major knee surgeries"
+
+  - kind: player_games
+    target: George Kittle
+    field: games
+    mode: set
+    value: 14.0
+    notes: "Opened camp on PUP (Achilles); Week 1 possible but early absences likely"
+
+  - kind: player_share
+    target: George Kittle
+    field: target_share
+    mode: pct
+    value: -8.0
+    notes: "Achilles year-1 explosiveness/availability dip"
+
+  - kind: player_games
+    target: Zach Charbonnet
+    field: games
+    mode: set
+    value: 8.0
+    notes: "ACL surgery Feb 20; realistic return Oct/Nov, not Week 1"
+
+  - kind: player_share
+    target: Zach Charbonnet
+    field: rush_share
+    mode: pct
+    value: -25.0
+    notes: "SEA investing elsewhere; slow-played return"
+
+  - kind: player_share
+    target: Jadarian Price
+    field: rush_share
+    mode: set
+    value: 0.42
+    notes: "SEA early-season lead back with Walker in KC and Charbs recovering"
+
+  - kind: player_games
+    target: Tucker Kraft
+    field: games
+    mode: set
+    value: 16.0
+    notes: "ACL Week 9; expected W1 but 4-6 week workload ramp"
+
+  - kind: player_share
+    target: Tucker Kraft
+    field: target_share
+    mode: pct
+    value: -6.0
+    notes: "Early-season TE ACL ramp"
+
+  # --- Mahomes ACL/MCL: passing OK, rushing suppressed Y1 ---
+  - kind: efficiency
+    target: Patrick Mahomes
+    field: ypc
+    mode: pct
+    value: -12.0
+    notes: "QBs typically lose rushing efficiency ~12 months post ACL"
+
+  - kind: player_share
+    target: Patrick Mahomes
+    field: rush_share
+    mode: pct
+    value: -30.0
+    notes: "Reduced designed/scramble rush volume first year back"
+
+  # --- Skattebo ankle: play W1 but efficiency dip ---
+  - kind: efficiency
+    target: Cam Skattebo
+    field: ypc
+    mode: pct
+    value: -8.0
+    notes: "Ankle dislocation/fracture; ~12-month efficiency dip, role intact"
+
+  # --- Brooks: reasonable redraft swing after 2nd ACL ---
+  - kind: player_share
+    target: Jonathon Brooks
+    field: rush_share
+    mode: pct
+    value: 25.0
+    notes: "Young, high pedigree; analysts moving up for redraft swings"
+
+  - kind: player_games
+    target: Jonathon Brooks
+    field: games
+    mode: set
+    value: 14.0
+    notes: "Repeat ACL; not full 17 but more than pure zero"
