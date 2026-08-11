@@ -71,6 +71,37 @@ def main() -> int:
     cols = ["overall_rank", "player_name", "team", "position", "fpts", "vbd", "confidence"]
     print(ranked[cols].head(15).to_string(index=False))
 
+    ranked_path = DATA_PROCESSED / "rankings_half_ppr_2026.csv"
+    rank_cols = [
+        c
+        for c in [
+            "overall_rank",
+            "pos_rank",
+            "tier",
+            "pos_tier",
+            "player_name",
+            "team",
+            "position",
+            "games",
+            "fpts",
+            "fpts_pg",
+            "vbd",
+            "pass_yards",
+            "pass_tds",
+            "rush_attempts",
+            "rush_yards",
+            "rush_tds",
+            "targets",
+            "receptions",
+            "rec_yards",
+            "rec_tds",
+            "targets_share",
+            "confidence",
+        ]
+        if c in ranked.columns
+    ]
+    ranked[rank_cols].to_csv(ranked_path, index=False)
+
     meta = {
         "built_at": datetime.now(timezone.utc).isoformat(),
         "player_count": int(len(players)),
@@ -79,6 +110,7 @@ def main() -> int:
         "warnings": result["warnings"],
         "issues": result["issues"],
         "projections_path": str(PROJECTIONS_PATH),
+        "rankings_path": str(ranked_path),
     }
     META_PATH.write_text(json.dumps(meta, indent=2))
 
@@ -94,6 +126,7 @@ def main() -> int:
 
     print(f"\nWrote {PROJECTIONS_PATH}")
     print(f"Wrote {TEAM_PROJECTIONS_PATH}")
+    print(f"Wrote {ranked_path}")
     print(f"Wrote {META_PATH}")
     return 0
 
